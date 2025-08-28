@@ -1,192 +1,157 @@
-# TailAdmin React - Free React Tailwind Admin Dashboard Template
+1. Introduction
 
-TailAdmin is a free and open-source admin dashboard template built on **React and Tailwind CSS**, providing developers
-with everything they need to create a comprehensive, data-driven back-end,
-dashboard, or admin panel solution for upcoming web projects.
+The Doctor Dashboard is a web-based application designed to streamline healthcare management. It provides doctors with a centralized platform to manage patients, appointments, prescriptions, reports, and feedback.
 
-With TailAdmin, you get access to all the necessary dashboard UI components, elements, and pages required to build a
-feature-rich and complete dashboard or admin panel. Whether you're building dashboard or admin panel for a complex web
-application or a simple website, TailAdmin is the perfect solution to help you get up and running quickly.
+2. Objectives
 
-![TailAdmin React.js Dashboard Preview](./banner.png)
+To provide a user-friendly interface for doctors.
 
-## Overview
+To ensure secure and efficient management of medical records.
 
-TailAdmin provides essential UI components and layouts for building feature-rich, data-driven admin dashboards and
-control panels. It's built on:
+To reduce manual work and improve workflow efficiency.
 
-- React 19
-- TypeScript
-- Tailwind CSS
+3. System Features
+🔑 Authentication & Authorization
 
-### Quick Links
+Secure login/signup for doctors.
 
-- [✨ Visit Website](https://tailadmin.com)
-- [📄 Documentation](https://tailadmin.com/docs)
-- [⬇️ Download](https://tailadmin.com/download)
-- [🖌️ Figma Design File (Community Edition)](https://www.figma.com/community/file/1214477970819985778)
-- [⚡ Get PRO Version](https://tailadmin.com/pricing)
+JWT-based authentication.
 
-### Demos
+Password encryption using bcrypt.
 
-- [Free Version](https://free-react-demo.tailadmin.com/)
-- [Pro Version](https://react-demo.tailadmin.com)
+📅 Appointment Management
 
-### Other Versions
+Doctors can view, approve, reschedule, or cancel appointments.
 
-- [HTML Version](https://github.com/TailAdmin/tailadmin-free-tailwind-dashboard-template)
-- [Next.js Version](https://github.com/TailAdmin/free-nextjs-admin-dashboard)
-- [Vue.js Version](https://github.com/TailAdmin/vue-tailwind-admin-dashboard)
+Patients can book appointments (future scope).
 
-## Installation
+📝 Prescription Management
 
-### Prerequisites
+Add, edit, and delete prescriptions.
 
-To get started with TailAdmin, ensure you have the following prerequisites installed and set up:
+Maintain digital records of prescribed medicines.
 
-- Node.js 18.x or later (recommended to use Node.js 20.x or later)
+📄 Reports Management
 
-### Cloning the Repository
+Upload and view patient reports.
 
-Clone the repository using the following command:
+Download option for medical records.
 
-```bash
-git clone https://github.com/TailAdmin/free-react-tailwind-admin-dashboard.git
-```
+💬 Feedback
 
-> Windows Users: place the repository near the root of your drive if you face issues while cloning.
+Patients can give feedback.
 
-1. Install dependencies:
+Doctors can analyze feedback trends.
 
-   ```bash
-   npm install
-   # or
-   yarn install
-   ```
+📊 Dashboard & Analytics
 
-   > Use the `--legacy-peer-deps` flag, if you face issues while installing.
+Overview of upcoming appointments.
 
-2. Start the development server:
-   ```bash
-   npm run dev
-   # or
-   yarn dev
-   ```
+Total patients, prescriptions, and reports summary.
 
-## Components
+4. System Architecture
+Frontend (React / Next.js)
+        |
+        v
+Backend (Node.js + Express)
+        |
+        v
+Database (MongoDB / MySQL)
 
-TailAdmin is a pre-designed starting point for building a web-based dashboard using React.js and Tailwind CSS. The
-template includes:
 
-- Sophisticated and accessible sidebar
-- Data visualization components
-- Prebuilt profile management and 404 page
-- Tables and Charts(Line and Bar)
-- Authentication forms and input elements
-- Alerts, Dropdowns, Modals, Buttons and more
-- Can't forget Dark Mode 🕶️
+Frontend: Handles UI and API requests.
 
-All components are built with React and styled using Tailwind CSS for easy customization.
+Backend: REST APIs for authentication, appointments, prescriptions, reports.
 
-## Feature Comparison
+Database: Stores doctors, patients, reports, and feedback data.
 
-### Free Version
+5. Tech Stack
 
-- 1 Unique Dashboard
-- 30+ dashboard components
-- 50+ UI elements
-- Basic Figma design files
-- Community support
+Frontend: React.js / Next.js, Tailwind CSS
 
-### Pro Version
+Backend: Node.js, Express.js
 
-- 5 Unique Dashboards: Analytics, Ecommerce, Marketing, CRM, Stocks (more coming soon)
-- 400+ dashboard components and UI elements
-- Complete Figma design file
-- Email support
+Database: MongoDB / MySQL
 
-To learn more about pro version features and pricing, visit our [pricing page](https://tailadmin.com/pricing).
+Security: JWT, bcrypt
 
-## Changelog
+Other Tools: Axios, Nodemailer (optional for reminders)
 
-### Version 2.0.2 - [March 25, 2025]
+6. Installation & Setup
+Clone Repository
+git clone https://github.com/your-username/doctor-dashboard.git
+cd doctor-dashboard
 
-- Upgraded to React 19
-- Included overrides for packages to prevent peer dependency errors.
-- Migrated from react-flatpickr to flatpickr package for React 19 support
+Install Dependencies
+cd backend
+npm install  
 
-### Version 2.0.1 - [February 27, 2025]
+cd ../frontend
+npm install
 
-#### Update Overview
+Environment Setup
 
-- Upgraded to Tailwind CSS v4 for better performance and efficiency.
-- Updated class usage to match the latest syntax and features.
-- Replaced deprecated class and optimized styles.
+Create .env file inside backend:
 
-#### Next Steps
+PORT=5000
+MONGO_URI=your_mongo_url
+JWT_SECRET=your_secret_key
+CLIENT_URL=http://localhost:3000
 
-- Run npm install or yarn install to update dependencies.
-- Check for any style changes or compatibility issues.
-- Refer to the Tailwind CSS v4 [Migration Guide](https://tailwindcss.com/docs/upgrade-guide) on this release. if needed.
-- This update keeps the project up to date with the latest Tailwind improvements. 🚀
+Run Project
+# Run backend
+cd backend
+npm run dev  
 
-### Version 2.0.0 - [February 2025]
+# Run frontend
+cd frontend
+npm start
 
-A major update with comprehensive redesign and modern React patterns implementation.
+7. API Endpoints
+Authentication
 
-#### Major Improvements
+POST /api/auth/register → Register doctor
 
-- Complete UI redesign with modern React patterns
-- New features: collapsible sidebar, chat, and calendar
-- Improved performance and accessibility
-- Updated data visualization using ApexCharts
+POST /api/auth/login → Login doctor
 
-#### Key Features
+Appointments
 
-- Redesigned dashboards (Ecommerce, Analytics, Marketing, CRM)
-- Enhanced navigation with React Router integration
-- Advanced tables with sorting and filtering
-- Calendar with drag-and-drop support
-- New UI components and improved existing ones
+GET /api/appointments → Get all appointments
 
-#### Breaking Changes
+POST /api/appointments → Create appointment
 
-- Updated sidebar component API
-- Migrated charts to ApexCharts
-- Revised authentication system
+PUT /api/appointments/:id → Update appointment
 
-[Read more](https://tailadmin.com/docs/update-logs/react) on this release.
+DELETE /api/appointments/:id → Delete appointment
 
-### Version 1.3.7 - [June 20, 2024]
+Prescriptions
 
-#### Enhancements
+GET /api/prescriptions
 
-1. Remove Repetition of DefaultLayout in every Pages
-2. Add ClickOutside Component for reduce repeated functionality in Header Message, Notification and User Dropdowns.
+POST /api/prescriptions
 
-### Version 1.3.6 - [Jan 31, 2024]
+Reports
 
-#### Enhancements
+POST /api/reports/upload
 
-1. Integrate flatpickr in [Date Picker/Form Elements]
-2. Change color after select an option [Select Element/Form Elements].
-3. Make it functional [Multiselect Dropdown/Form Elements].
-4. Make best value editable [Pricing Table One/Pricing Table].
-5. Rearrange Folder structure.
+GET /api/reports/:id
 
-### Version 1.2.0 - [Apr 28, 2023]
+Feedback
 
-- Add Typescript in TailAdmin React.
+POST /api/feedback
 
-### Version 1.0.0 - Initial Release - [Mar 13, 2023]
+GET /api/feedback
 
-- Initial release of TailAdmin React.
+8. Future Enhancements
 
-## License
+Multi-role support (Admin, Doctor, Patient).
 
-TailAdmin React.js Free Version is released under the MIT License.
+Automated appointment reminders via email/SMS.
 
-## Support
+Integration with hospital management system.
 
-If you find this project helpful, please consider giving it a star on GitHub. Your support helps us continue developing
-and maintaining this template.
+AI-based health insights from reports.
+
+9. Conclusion
+
+The Doctor Dashboard provides a scalable, secure, and efficient solution for healthcare management. It not only simplifies the doctor’s workflow but also enhances patient engagement through prescriptions, reports, and feedback features.
