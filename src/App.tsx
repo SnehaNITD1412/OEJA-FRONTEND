@@ -1,61 +1,59 @@
-import { Routes, Route } from "react-router-dom";
+import { Routes, Route, Navigate } from "react-router-dom";
+import AppLayout from "./layout/AppLayout";
+import Home from "./pages/Dashboard/Home";
+import Calendar from "./pages/Calendar";
+import UserProfiles from "./pages/UserProfiles";
+import Inbox from "./components/inbox/Inbox";
+import ReportSection from "./pages/Reports/ReportSection";
+import BasicTables from "./pages/Tables/BasicTables";
+import Alerts from "./pages/UiElements/Alerts";
+import Avatars from "./pages/UiElements/Avatars";
+import Badges from "./pages/UiElements/Badges";
+import Buttons from "./pages/UiElements/Buttons";
+import Images from "./pages/UiElements/Images";
+import Videos from "./pages/UiElements/Videos";
 import SignIn from "./pages/AuthPages/SignIn";
 import SignUp from "./pages/AuthPages/SignUp";
 import NotFound from "./pages/OtherPage/NotFound";
-import UserProfiles from "./pages/UserProfiles";
-import Videos from "./pages/UiElements/Videos";
-import Images from "./pages/UiElements/Images";
-import Alerts from "./pages/UiElements/Alerts";
-import Badges from "./pages/UiElements/Badges";
-import Avatars from "./pages/UiElements/Avatars";
-import Buttons from "./pages/UiElements/Buttons";
+import AppHeader from "./layout/AppHeader";
+import AppSidebar from "./layout/AppSidebar";
+import ProtectedRoute from "./routes/ProtectedRoute";
+import PatientHub from "./pages/PatientHub";
+import Appointments from "./pages/Appointments";
+import Consultation from "./pages/Consultation";
 
-import Calendar from "./pages/Calendar";
-import BasicTables from "./pages/Tables/BasicTables";
-import FormElements from "./pages/Forms/FormElements";
-import Blank from "./pages/Blank";
-import AppLayout from "./layout/AppLayout";
-import { ScrollToTop } from "./components/common/ScrollToTop";
-import Home from "./pages/Dashboard/Home";
-import AddSchedule from "./pages/Schedule/AddSchedule.tsx";
-import ViewSchedule from "./pages/Schedule/ViewSchedule";
-import ReportSection from "./pages/Reports/ReportSection";
-import AddPrescription from './pages/Prescriptions/AddPrescription';
-import ViewPrescriptions from './pages/Prescriptions/ViewPrescriptions';
-import Inbox from './components/inbox/Inbox';
- 
 export default function App() {
   return (
-    <>
-      <ScrollToTop />
-      <Routes>
-        <Route element={<AppLayout />}>
-          <Route index path="/" element={<Home />} />
-          <Route path="/profile" element={<UserProfiles />} />
-          <Route path="/calendar" element={<Calendar />} />
-          <Route path="/blank" element={<Blank />} />
-          <Route path="/form-elements" element={<FormElements />} />
-          <Route path="/basic-tables" element={<BasicTables />} />
-          <Route path="/alerts" element={<Alerts />} />
-          <Route path="/avatars" element={<Avatars />} />
-          <Route path="/badge" element={<Badges />} />
-          <Route path="/buttons" element={<Buttons />} />
-          <Route path="/images" element={<Images />} />
-          <Route path="/videos" element={<Videos />} />
-         
-          <Route path="/schedule/add" element={<AddSchedule />} />
-       <Route path="/schedule/view" element={<ViewSchedule />} />
-<Route path="/reports" element={<ReportSection />} />
-       <Route path="/prescription/add" element={<AddPrescription />} />
-      <Route path="/prescriptions/view" element={<ViewPrescriptions />} />
-       <Route path="/inbox" element={<Inbox />} />
-        </Route>
+    <Routes>
+      {/* Public Auth Routes (render pages directly - they already include their own layout) */}
+      <Route path="/signin" element={<SignIn />} />
+      <Route path="/signup" element={<SignUp />} />
 
-        <Route path="/signin" element={<SignIn />} />
-        <Route path="/signup" element={<SignUp />} />
-        <Route path="*" element={<NotFound />} />
-      </Routes>
-    </>
+      {/* Protected App Routes */}
+      <Route element={<ProtectedRoute />}> 
+        <Route element={<AppLayout header={<AppHeader />} sidebar={<AppSidebar />} />}> 
+          <Route index element={<Home />} />
+          <Route path="/calendar" element={<Calendar />} />
+          <Route path="/profile" element={<UserProfiles />} />
+          <Route path="/inbox" element={<Inbox />} />
+          <Route path="/reports" element={<ReportSection />} />
+          <Route path="/tables/basic" element={<BasicTables />} />
+          <Route path="/ui/alerts" element={<Alerts />} />
+          <Route path="/ui/avatars" element={<Avatars />} />
+          <Route path="/ui/badges" element={<Badges />} />
+          <Route path="/ui/buttons" element={<Buttons />} />
+          <Route path="/ui/images" element={<Images />} />
+          <Route path="/ui/videos" element={<Videos />} />
+          <Route path="/patient-hub" element={<PatientHub />} />
+          <Route path="/appointments" element={<Appointments />} />
+          <Route path="/consultation" element={<Consultation />} />
+        </Route>
+      </Route>
+
+      {/* Default redirect */}
+      <Route path="/" element={<Navigate to="/signin" />} />
+      <Route path="*" element={<NotFound />} />
+    </Routes>
   );
 }
 

@@ -29,45 +29,31 @@ const navItems: NavItem[] = [
     name: "Doctor Profile",
     path: "/profile",
   },
-  
   {
     icon: <CalenderIcon />,
     name: "Calendar",
     path: "/calendar",
   },
   {
-    icon: <ListIcon />,
-    name: "Schedule Management",
-    subItems: [
-      { name: "View Schedule", path: "/schedule/view" },
-      { name: "Add Schedule", path: "/schedule/add" },
-    ],
+    icon: <GridIcon />,
+    name: "Appointments",
+    path: "/appointments",
   },
- {
-  
-  icon: <ListIcon />,
-  name:"All Patient",
-  path: "/all_patient",
-},
-
+  {
+    icon: <GridIcon />,
+    name: "Consultation",
+    path: "/consultation",
+  },
+  {
+    icon: <GridIcon />,
+    name: "Patient Hub",
+    path: "/patient-hub",
+  },
   {
     icon: <BoxCubeIcon />,
     name: "Inbox",
     path: "/inbox",
   },
-  {
-    icon: <PieChartIcon />,
-    name: "Reports",
-    path: "/reports",
-  },
-  {
-  icon: <PageIcon />,
-  name: "Prescriptions / Notes",
-  subItems: [
-    { name: "Add Prescription", path: "/prescription/add" },
-    { name: "View Prescriptions", path: "/prescriptions/view" },
-  ],
-},
 ];
 const othersItems: NavItem[] = [
   {

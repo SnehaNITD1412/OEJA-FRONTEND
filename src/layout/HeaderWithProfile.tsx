@@ -1,8 +1,56 @@
-// src/components/layout/HeaderWithProfile.tsx
-import  { useState } from "react";
+// src/layout/HeaderWithProfile.tsx
+import { useEffect, useState } from "react";
+
+interface DashboardUserData {
+  fullName: string;
+  specialization?: string;
+  experience?: string | number;
+  profilePhotoPath?: string;
+}
 
 const HeaderWithProfile = () => {
   const [isActive, setIsActive] = useState(false);
+  const [user, setUser] = useState<DashboardUserData | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchData = async () => {
+      try {
+        const token = localStorage.getItem("accessToken");
+        if (!token) {
+          setLoading(false);
+          return;
+        }
+        const API_BASE = import.meta.env.VITE_API_URL || "/api";
+        const res = await fetch(`${API_BASE}/dashboard-data`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json?.data) {
+            setUser(json.data);
+          }
+        }
+      } catch (e) {
+        console.error("Failed to load dashboard header data", e);
+      } finally {
+        setLoading(false);
+      }
+    };
+    fetchData();
+  }, []);
+
+  const displayName = user?.fullName || "Doctor";
+  const displaySubtitle = user
+    ? `${user.specialization || "Specialist"} • ${
+        user.experience ? `${user.experience}+ years experience` : ""
+      }`.trim().replace(/ • $/, "")
+    : "";
+
+  const apiRoot = (import.meta.env.VITE_API_URL || "/api").replace("/api", "");
+  const photoSrc = user?.profilePhotoPath
+    ? `${apiRoot}/${user.profilePhotoPath}`
+    : "/images/user/owner.jpg";
 
   return (
     <div className="min-h-screen font-sans">
@@ -20,12 +68,14 @@ const HeaderWithProfile = () => {
             <h1 className="text-4xl font-bold text-white leading-snug">
               Hello, Dr.{" "}
               <span className="text-white animate-pulse drop-shadow-glow">
-                Priya Sharma
+                {loading ? "..." : displayName}
               </span>
             </h1>
-            <p className="text-white text-xl mt-2">
-              Cardiologist • 10+ years experience
-            </p>
+            {!loading && (
+              <p className="text-white text-xl mt-2">
+                {displaySubtitle}
+              </p>
+            )}
           </div>
 
           {/* Profile Image */}
@@ -36,13 +86,16 @@ const HeaderWithProfile = () => {
             onMouseEnter={() => setIsActive(true)}
             onMouseLeave={() => setIsActive(false)}
           >
-            <div className="w-[280px] h-[280px] rounded-full bg-gradient-to-br from-fuchsia-500 to-cyan-400 blur-sm flex items-center justify-center shadow-2xl animate-spin-slow">
+            <div className="w-[280px] h-[280px] rounded-full bg-gradient-to-br from-fuchsia-500 to-cyan-400 flex items-center justify-center shadow-2xl">
               <div className="w-[270px] h-[270px] bg-[#121212] rounded-full flex items-center justify-center overflow-hidden">
                 <div className="w-[260px] h-[260px] rounded-full shadow-lg overflow-hidden">
                   <img
-                    src="/images/doctor/doctor.jpg"
-                    alt="Dr. Priya Sharma"
+                    src={photoSrc}
+                    alt={displayName}
                     className="w-full h-full object-cover rounded-full"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLImageElement).src = "/images/user/owner.jpg";
+                    }}
                   />
                 </div>
               </div>

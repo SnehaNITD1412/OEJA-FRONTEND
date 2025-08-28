@@ -1,22 +1,11 @@
 import type React from "react";
 import type { FC } from "react";
 
-interface InputProps {
-  type?: "text" | "number" | "email" | "password" | "date" | "time" | string;
-  id?: string;
-  name?: string;
-  placeholder?: string;
-  value?: string | number;
-  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  className?: string;
-  min?: string;
-  max?: string;
-  step?: number;
-  disabled?: boolean;
+type InputProps = React.InputHTMLAttributes<HTMLInputElement> & {
   success?: boolean;
   error?: boolean;
   hint?: string;
-}
+};
 
 const Input: FC<InputProps> = ({
   type = "text",
@@ -33,6 +22,9 @@ const Input: FC<InputProps> = ({
   success = false,
   error = false,
   hint,
+  accept,
+  multiple,
+  required,
 }) => {
   let inputClasses = ` h-11 w-full rounded-lg border appearance-none px-4 py-2.5 text-sm shadow-theme-xs placeholder:text-gray-400 focus:outline-hidden focus:ring-3  dark:bg-gray-900 dark:text-white/90 dark:placeholder:text-white/30 ${className}`;
 
@@ -48,19 +40,29 @@ const Input: FC<InputProps> = ({
 
   return (
     <div className="relative">
-      <input
-        type={type}
-        id={id}
-        name={name}
-        placeholder={placeholder}
-        value={value}
-        onChange={onChange}
-        min={min}
-        max={max}
-        step={step}
-        disabled={disabled}
-        className={inputClasses}
-      />
+      {(() => {
+        const commonProps: React.InputHTMLAttributes<HTMLInputElement> = {
+          type,
+          id,
+          name,
+          placeholder,
+          onChange,
+          min,
+          max,
+          step,
+          disabled,
+          className: inputClasses,
+          accept,
+          multiple,
+          required,
+        };
+
+        if (type !== "file" && value !== undefined) {
+          commonProps.value = value as any;
+        }
+
+        return <input {...commonProps} />;
+      })()}
 
       {hint && (
         <p

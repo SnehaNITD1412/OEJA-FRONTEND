@@ -4,3 +4,9 @@ declare module "*.svg?react" {
   const src: string;
   export default src;
 }
+
+// Allow importing plain .jsx modules in TS files
+declare module "*.jsx" {
+  const Component: any;
+  export default Component;
+}
