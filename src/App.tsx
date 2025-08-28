@@ -14,13 +14,15 @@ import Images from "./pages/UiElements/Images";
 import Videos from "./pages/UiElements/Videos";
 import SignIn from "./pages/AuthPages/SignIn";
 import SignUp from "./pages/AuthPages/SignUp";
+import Logout from "./pages/AuthPages/Logout";
 import NotFound from "./pages/OtherPage/NotFound";
-import AppHeader from "./layout/AppHeader";
-import AppSidebar from "./layout/AppSidebar";
 import ProtectedRoute from "./routes/ProtectedRoute";
 import PatientHub from "./pages/PatientHub";
 import Appointments from "./pages/Appointments";
 import Consultation from "./pages/Consultation";
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
+import CompleteProfileForm from "./components/auth/CompleteProfileForm.jsx";
 
 export default function App() {
   return (
@@ -28,10 +30,11 @@ export default function App() {
       {/* Public Auth Routes (render pages directly - they already include their own layout) */}
       <Route path="/signin" element={<SignIn />} />
       <Route path="/signup" element={<SignUp />} />
+      <Route path="/logout" element={<Logout />} />
 
       {/* Protected App Routes */}
       <Route element={<ProtectedRoute />}> 
-        <Route element={<AppLayout header={<AppHeader />} sidebar={<AppSidebar />} />}> 
+        <Route element={<AppLayout />}> 
           <Route index element={<Home />} />
           <Route path="/calendar" element={<Calendar />} />
           <Route path="/profile" element={<UserProfiles />} />
@@ -48,6 +51,8 @@ export default function App() {
           <Route path="/appointments" element={<Appointments />} />
           <Route path="/consultation" element={<Consultation />} />
         </Route>
+        {/* Protected, but outside App layout to show a full-screen onboarding form */}
+        <Route path="/complete-profile" element={<CompleteProfileForm />} />
       </Route>
 
       {/* Default redirect */}

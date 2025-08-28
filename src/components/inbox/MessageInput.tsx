@@ -1,22 +1,49 @@
 // src/components/MessageInput.tsx
 import React, { useState } from 'react';
+import { apiFetch } from '../../api';
 
 interface MessageInputProps {
   patientId: string;
+  doctorId?: string;
+  userRole?: 'doctor' | 'patient' | string;
   onSendMessage?: (text: string) => void;
 }
 
-const MessageInput: React.FC<MessageInputProps> = ({ patientId, onSendMessage }) => {
+const MessageInput: React.FC<MessageInputProps> = ({ patientId, doctorId, userRole, onSendMessage }) => {
   const [inputValue, setInputValue] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  // accessToken is managed by apiFetch via headers; keep hook only if needed elsewhere
 
-  const handleSend = () => {
-    if (inputValue.trim()) {
-      onSendMessage?.(inputValue);
-      setInputValue('');
+  const handleSend = async () => {
+    const text = inputValue.trim();
+    if (!text) return;
+    if (!patientId) return;
+
+    // Optimistic UI
+    onSendMessage?.(text);
+    setInputValue('');
+
+    try {
+      setIsSending(true);
+      await apiFetch('/api/chats', {
+        method: 'POST',
+        body: JSON.stringify({
+          patientId,
+          text,
+          ...(userRole === 'patient' && doctorId ? { doctorId } : {}),
+        }),
+      });
+    } catch (err) {
+      // eslint-disable-next-line no-alert
+      alert('Message send failed');
+      // eslint-disable-next-line no-console
+      console.error('send failed:', err);
+    } finally {
+      setIsSending(false);
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -38,7 +65,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ patientId, onSendMessage })
         </div>
         <button 
           onClick={handleSend}
-          disabled={!inputValue.trim()}
+          disabled={!inputValue.trim() || isSending}
           className={`p-3 rounded-full ${inputValue.trim() ? 'bg-blue-600 text-white' : 'bg-gray-200 text-gray-400'} transition-colors`}
         >
           <svg
