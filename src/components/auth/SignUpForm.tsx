@@ -32,8 +32,9 @@ export default function SignUpForm() {
         }
 
         try {
-            // 3. fetch ka istemal karke backend ko data bhejein
-            const response = await fetch('http://localhost:5000/register', {
+                // 3. fetch ka istemal karke backend ko data bhejein
+                const API_BASE = import.meta.env.VITE_API_URL || '/api';
+                const response = await fetch(`${API_BASE}/register`, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
@@ -56,9 +57,10 @@ export default function SignUpForm() {
             alert(data.message);
             navigate('/signin');
 
-        } catch (error) {
-            console.error('Registration failed:', error);
-            alert(`Registration failed: ${error.message}`);
+        } catch (err) {
+            console.error('Registration failed:', err);
+            const message = err instanceof Error ? err.message : String(err);
+            alert(`Registration failed: ${message}`);
         }
     };
 

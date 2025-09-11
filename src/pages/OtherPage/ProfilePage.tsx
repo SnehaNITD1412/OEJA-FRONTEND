@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { API_BASE } from '../../api';
 import { useNavigate } from 'react-router-dom';
 
 // Aapke bane hue card components ko import karein
@@ -37,7 +38,7 @@ export default function ProfilePage() {
             }
 
             try {
-                const response = await fetch('http://localhost:5000/dashboard-data', {
+                const response = await fetch(`${API_BASE}/dashboard-data`, {
                     headers: { 'Authorization': `Bearer ${token}` }
                 });
                 if (!response.ok) throw new Error('Failed to fetch data');

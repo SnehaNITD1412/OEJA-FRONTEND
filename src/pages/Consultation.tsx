@@ -1,11 +1,11 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import PageMeta from "../components/common/PageMeta";
+import { apiFetch } from "../api";
 import Button from "../components/ui/button/Button";
 import Input from "../components/form/input/InputField";
 
 export default function Consultation() {
-  const token = useMemo(() => localStorage.getItem("accessToken"), []);
-  const API_BASE = useMemo(() => import.meta.env.VITE_API_URL || "/api", []);
+  // token and API_BASE are handled inside apiFetch now
 
   const [appointmentId, setAppointmentId] = useState("");
   const [apt, setApt] = useState<any>(null);
@@ -35,10 +35,13 @@ export default function Consultation() {
 
   const fetchAppointment = async () => {
     if (!appointmentId) return;
-    const res = await fetch(`${API_BASE}/appointments?id=${appointmentId}`, { headers: { Authorization: `Bearer ${token}` } });
-    const json = await res.json();
-    const row = Array.isArray(json?.data) ? json.data.find((x:any)=>x._id===appointmentId) : json?.data;
-    setApt(row || null);
+    try {
+      const json = await apiFetch(`/appointments?id=${appointmentId}`);
+      const row = Array.isArray(json?.data) ? json.data.find((x:any)=>x._id===appointmentId) : json?.data;
+      setApt(row || null);
+    } catch (e) {
+      setApt(null);
+    }
   };
 
   const submitPrescription = async () => {
@@ -59,13 +62,14 @@ export default function Consultation() {
       medicines: prepared,
       advice,
     };
-    const res = await fetch(`${API_BASE}/prescriptions`, {
-      method: 'POST', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-    });
-    if (!res.ok) return alert('Failed to save prescription');
-    alert('Prescription saved');
-    setMedicines([initialMedicine]);
-    setAdvice("");
+    try {
+      await apiFetch('/prescriptions', { method: 'POST', body: JSON.stringify(body) });
+      alert('Prescription saved');
+      setMedicines([initialMedicine]);
+      setAdvice("");
+    } catch (e:any) {
+      alert(e?.message || 'Failed to save prescription');
+    }
   };
 
   const addMedicineRow = () => setMedicines(prev => [...prev, { ...initialMedicine }]);
@@ -86,9 +90,8 @@ export default function Consultation() {
     if (appointmentId) form.append('appointmentId', appointmentId);
     try {
       setIsUploading(true);
-      const res = await fetch(`${API_BASE}/reports`, { method: 'POST', headers: { Authorization: `Bearer ${token}` }, body: form });
-      if (!res.ok) throw new Error('Upload failed');
-      alert('Reports uploaded');
+  await apiFetch('/reports', { method: 'POST', body: form });
+  alert('Reports uploaded');
       setReportFiles(null);
       // clear the input element by resetting key via state if needed (not necessary here)
     } catch (e:any) {

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiFetch } from "../../api";
 import { Link, useNavigate } from "react-router-dom";
 import { ChevronLeftIcon, EyeCloseIcon, EyeIcon } from "../../icons"; // Assuming you have these icons
 import Label from "../form/Label"; // Assuming you have these custom components
@@ -26,55 +27,18 @@ export default function SignInForm() {
         }
 
         try {
-            const API_BASE = import.meta.env.VITE_API_URL || '/api';
-            // Use fetch to send the login data to your backend API
-            const response = await fetch(`${API_BASE}/login`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                },
-                mode: 'cors',
-                body: JSON.stringify({
-                    email: email,
-                    password: password
-                })
-            });
-
-            let data: any = {};
-            try {
-                data = await response.json();
-            } catch {}
-
-            if (!response.ok) {
-                // If the backend returns an error (e.g., invalid credentials)
-                throw new Error(data.error || 'Login failed');
-            }
-
-            // --- Handle Successful Login ---
-            if (data.success && data.token) {
-                // 1. Save the authentication token to localStorage
-                // This keeps the user logged in across page reloads
-                localStorage.setItem('accessToken', data.token);
-
-                // 2. Check if the doctor's profile is complete from the response
-                const { isProfileComplete } = data.user;
-
-                if (isProfileComplete) {
-                    // If profile is complete, redirect to the main dashboard
-                    navigate('/');
-                } else {
-                    // If profile is not complete, redirect to the profile completion form
-                    navigate('/complete-profile');
+                const data = await apiFetch('/login', { method: 'POST', body: JSON.stringify({ email, password }) });
+                if (data.success && data.token) {
+                    localStorage.setItem('accessToken', data.token);
+                    const { isProfileComplete } = data.user || {};
+                    if (isProfileComplete) navigate('/');
+                    else navigate('/complete-profile');
                 }
+            } catch (error) {
+                console.error('Login failed:', error);
+                const message = error instanceof Error ? error.message : String(error);
+                alert(`Login failed: ${message}`);
             }
-
-        } catch (error) {
-            console.error('Login failed:', error);
-            const message = (error instanceof TypeError)
-                ? 'Cannot reach server. Make sure the backend (port 5000) is running and CORS is enabled.'
-                : (error as any)?.message || 'Login failed';
-            alert(`Login failed: ${message}`);
-        }
     };
 
     return (

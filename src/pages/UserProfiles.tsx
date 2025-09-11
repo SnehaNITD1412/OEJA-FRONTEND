@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { apiFetch } from "../api";
 import PageBreadcrumb from "../components/common/PageBreadCrumb";
 import UserMetaCard from "../components/UserProfile/UserMetaCard";
 import UserInfoCard from "../components/UserProfile/UserInfoCard";
@@ -38,19 +39,8 @@ export default function UserProfiles() {
       }
 
       try {
-        const API_BASE = import.meta.env.VITE_API_URL || '/api';
-        const response = await fetch(`${API_BASE}/dashboard-data`, {
-          headers: {
-            'Authorization': `Bearer ${token}`
-          }
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          if (result.success) {
-            setUserData(result.data);
-          }
-        }
+        const result = await apiFetch('/dashboard-data');
+        if (result?.success) setUserData(result.data);
       } catch (error) {
         console.error('Failed to fetch user data:', error);
       } finally {

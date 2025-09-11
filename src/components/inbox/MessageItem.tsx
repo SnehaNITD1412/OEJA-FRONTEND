@@ -1,17 +1,22 @@
 // src/components/MessageItem.tsx
 import React from 'react';
-import { PatientThread } from '../data/dummyData';
 
 interface MessageItemProps {
-    thread: PatientThread;
+    thread: {
+        patientId: string;
+        patientName: string;
+        messages: Array<{ id: string; text: string; sender: 'Doctor' | 'Patient'; timestamp: string }>;
+    };
     onSelectPatient: (patientId: string) => void;
     isSelected: boolean;
 }
 
 const MessageItem: React.FC<MessageItemProps> = ({ thread, onSelectPatient, isSelected }) => {
-    const latestMessage = thread.messages[thread.messages.length - 1];
-    const isUnread = latestMessage.sender === 'Patient'; // Example logic for unread status
-    const time = new Date(latestMessage.timestamp);
+    const latestMessage = thread.messages && thread.messages.length > 0
+        ? thread.messages[thread.messages.length - 1]
+        : undefined;
+    const isUnread = latestMessage ? latestMessage.sender === 'Patient' : false; // Show dot only if last message from patient
+    const time = latestMessage ? new Date(latestMessage.timestamp) : new Date();
     const now = new Date();
     const isToday = time.toDateString() === now.toDateString();
 
@@ -42,13 +47,13 @@ const MessageItem: React.FC<MessageItemProps> = ({ thread, onSelectPatient, isSe
                         {thread.patientName}
                     </h3>
                     <span className="text-xs text-gray-500 whitespace-nowrap">
-                        {formatTime()}
+                        {latestMessage ? formatTime() : ''}
                     </span>
                 </div>
                 <p className={`text-sm truncate ${
                     isUnread ? 'text-gray-900 font-medium' : 'text-gray-500'
                 }`}>
-                    {latestMessage.text}
+                    {latestMessage ? latestMessage.text : 'No messages yet'}
                 </p>
             </div>
             {isUnread && (

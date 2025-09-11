@@ -1,15 +1,30 @@
 // src/components/MessageList.tsx
-import React from 'react';
-import { PatientThread } from '@/Data/dummyData';
+import React, { useMemo, useState } from 'react';
 import MessageItem from './MessageItem';
 
+interface ConversationThread {
+    patientId: string;
+    patientName: string;
+    messages: Array<{ id: string; text: string; sender: 'Doctor' | 'Patient'; timestamp: string }>;
+}
+
 interface MessageListProps {
-    threads: PatientThread[];
+    threads: ConversationThread[];
     onSelectPatient: (patientId: string) => void;
     selectedPatientId: string | null;
 }
 
 const MessageList: React.FC<MessageListProps> = ({ threads, onSelectPatient, selectedPatientId }) => {
+    const [query, setQuery] = useState('');
+    const filtered = useMemo(() => {
+        const q = query.trim().toLowerCase();
+        if (!q) return threads;
+        return threads.filter(t =>
+            t.patientName.toLowerCase().includes(q) ||
+            t.patientId.toLowerCase().includes(q) ||
+            (t.messages[t.messages.length-1]?.text || '').toLowerCase().includes(q)
+        );
+    }, [threads, query]);
     return (
         <div className="w-80 border-r bg-white overflow-y-auto">
             <div className="sticky top-0 z-10 bg-white border-b p-4">
@@ -18,6 +33,8 @@ const MessageList: React.FC<MessageListProps> = ({ threads, onSelectPatient, sel
                     <input
                         type="text"
                         placeholder="Search conversations..."
+                        value={query}
+                        onChange={(e)=>setQuery(e.target.value)}
                         className="w-full pl-8 pr-4 py-2 border rounded-lg focus:outline-none focus:ring-1 focus:ring-blue-500"
                     />
                     <svg
@@ -36,7 +53,7 @@ const MessageList: React.FC<MessageListProps> = ({ threads, onSelectPatient, sel
                 </div>
             </div>
             <div className="divide-y">
-                {threads.map(thread => (
+                {filtered.map(thread => (
                     <MessageItem
                         key={thread.patientId}
                         thread={thread}
@@ -44,6 +61,9 @@ const MessageList: React.FC<MessageListProps> = ({ threads, onSelectPatient, sel
                         isSelected={thread.patientId === selectedPatientId}
                     />
                 ))}
+                {filtered.length === 0 && (
+                    <div className="p-4 text-sm text-gray-500">No conversations found</div>
+                )}
             </div>
         </div>
     );

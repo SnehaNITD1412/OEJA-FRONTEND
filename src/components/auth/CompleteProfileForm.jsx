@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiFetch } from "../../api";
 import { useNavigate } from "react-router-dom";
 import Label from "../form/Label"; // Assuming you have these components
 import Input from "../form/input/InputField";
@@ -83,22 +84,8 @@ export default function CompleteProfileForm() {
                 return;
             }
 
-            const API_BASE = import.meta.env.VITE_API_URL || '/api';
-            const response = await fetch(`${API_BASE}/complete-profile`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${token}`
-                },
-                body: formData
-            });
-
-            const data = await response.json();
-
-            if (!response.ok) {
-                throw new Error(data.error || 'Profile submission failed');
-            }
-
-            alert(data.message);
+            const result = await apiFetch('/complete-profile', { method: 'POST', body: formData });
+            alert(result.message || 'Profile submitted');
             navigate('/dashboard');
 
         } catch (error) {

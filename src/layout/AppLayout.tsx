@@ -1,4 +1,4 @@
-import { SidebarProvider, useSidebar } from "../context/SidebarContext"; // ✅ fixed import
+import { SidebarProvider, useSidebar } from "../context/SidebarContext";
 import { Outlet } from "react-router-dom";
 import AppHeader from "./AppHeader";
 import Backdrop from "./Backdrop";
@@ -18,9 +18,9 @@ const LayoutContent: React.FC = () => {
           isExpanded || isHovered ? "lg:ml-[290px]" : "lg:ml-[90px]"
         } ${isMobileOpen ? "ml-0" : ""}`}
       >
-        <AppHeader />
+        <AppHeader /> {/* Ab ismein 'user' prop nahi bhej rahe */}
         <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
-          <Outlet />
+          <Outlet /> {/* Ab ismein 'context' nahi bhej rahe */}
         </div>
       </div>
     </div>

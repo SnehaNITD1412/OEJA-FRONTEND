@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import PageMeta from "../components/common/PageMeta";
 import Button from "../components/ui/button/Button";
 import Input from "../components/form/input/InputField";
 
-type TabKey = "overview" | "reports" | "prescriptions" | "visits" | "feedback" | "ratings";
+type TabKey = "overview" | "reports" | "prescriptions" | "visits" | "feedback";
 
 interface PatientSummary {
   id: string;
@@ -15,8 +16,13 @@ interface PatientSummary {
 }
 
 export default function PatientHub() {
-  const [patientId, setPatientId] = useState("");
-  const [activeTab, setActiveTab] = useState<TabKey>("overview");
+  const location = useLocation();
+  const navigate = useNavigate();
+  const searchParams = useMemo(() => new URLSearchParams(location.search), [location.search]);
+  const initialPatientId = searchParams.get("id") || "";
+  const initialTab = (searchParams.get("tab") as TabKey) || "overview";
+  const [patientId, setPatientId] = useState(initialPatientId);
+  const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [summary, setSummary] = useState<PatientSummary | null>(null);
@@ -25,6 +31,8 @@ export default function PatientHub() {
   const [visits, setVisits] = useState<any[]>([]);
   const [feedbackFromDoctor, setFeedbackFromDoctor] = useState<any[]>([]);
   const [feedbackFromPatient, setFeedbackFromPatient] = useState<any[]>([]);
+  const [newFeedback, setNewFeedback] = useState({ rating: 5, comment: "" });
+  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
 
   const token = useMemo(() => localStorage.getItem("accessToken"), []);
   const API_BASE = useMemo(() => import.meta.env.VITE_API_URL || "/api", []);
@@ -45,6 +53,8 @@ export default function PatientHub() {
     setFeedbackFromPatient([]);
 
     try {
+      const params = new URLSearchParams({ id: patientId, tab: activeTab });
+      navigate({ pathname: "/patient-hub", search: params.toString() }, { replace: true });
       const res = await fetch(`${API_BASE}/patient-summary/${encodeURIComponent(patientId)}`, {
         headers: { Authorization: `Bearer ${token}` },
       });
@@ -73,6 +83,17 @@ export default function PatientHub() {
       setLoading(false);
     }
   };
+
+  // Auto-load if URL contained id
+  useEffect(() => {
+    if (initialPatientId) {
+      // Ensure state reflects URL and fetch
+      setPatientId(initialPatientId);
+      setActiveTab(initialTab);
+      search();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const approveAppointment = async (id: string) => {
     const meetLink = window.prompt("Enter Meet link (optional)", "");
@@ -104,7 +125,11 @@ export default function PatientHub() {
 
   const TabButton = ({ k, label }: { k: TabKey; label: string }) => (
     <button
-      onClick={() => setActiveTab(k)}
+      onClick={() => {
+        setActiveTab(k);
+        const params = new URLSearchParams({ id: patientId, tab: k });
+        navigate({ pathname: "/patient-hub", search: params.toString() }, { replace: true });
+      }}
       className={`px-4 py-2 rounded-full text-sm font-medium border transition-colors ${
         activeTab === k
           ? "bg-brand-500 text-white border-brand-500"
@@ -188,17 +213,60 @@ export default function PatientHub() {
             <th className="px-3 py-2 text-left border-b">Date</th>
             <th className="px-3 py-2 text-left border-b">Medicines</th>
             <th className="px-3 py-2 text-left border-b">Advice</th>
-            <th className="px-3 py-2 text-left border-b">ID</th>
           </tr>
         </thead>
         <tbody>
           {rows.map((p: any) => (
-            <tr key={p._id} className="odd:bg-white even:bg-gray-50">
-              <td className="px-3 py-2 border-b">{p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "—"}</td>
-              <td className="px-3 py-2 border-b">{Array.isArray(p.medicines) ? p.medicines.length : 0}</td>
-              <td className="px-3 py-2 border-b truncate max-w-[280px]" title={p.advice || ""}>{p.advice || "—"}</td>
-              <td className="px-3 py-2 border-b text-gray-500">{p._id}</td>
-            </tr>
+            <>
+              <tr key={p._id} className="odd:bg-white even:bg-gray-50">
+                <td className="px-3 py-2 border-b align-top">{p.createdAt ? new Date(p.createdAt).toLocaleDateString() : "—"}</td>
+                <td className="px-3 py-2 border-b align-top">{Array.isArray(p.medicines) ? p.medicines.length : 0}</td>
+                <td className="px-3 py-2 border-b align-top truncate max-w-[280px]" title={p.advice || ""}>{p.advice || "—"}</td>
+              </tr>
+              <tr className="bg-white">
+                <td className="px-0 py-0 border-b" colSpan={3}>
+                  <div className="p-3">
+                    <div className="overflow-x-auto border border-gray-200 rounded-md">
+                      <table className="min-w-full text-xs">
+                        <thead className="bg-gray-50">
+                          <tr>
+                            <th className="px-3 py-2 text-left border-b">Name</th>
+                            <th className="px-3 py-2 text-left border-b">Dosage (mg)</th>
+                            <th className="px-3 py-2 text-left border-b">Dose (tablets)</th>
+                            <th className="px-3 py-2 text-left border-b">Timings</th>
+                            <th className="px-3 py-2 text-left border-b">Days</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {(p.medicines || []).map((m: any, idx: number) => (
+                            <tr key={`${p._id}-${idx}`} className="odd:bg-white even:bg-gray-50">
+                              <td className="px-3 py-2 border-b">{m.name || '—'}</td>
+                              <td className="px-3 py-2 border-b">{m.dosageMg ?? '—'}</td>
+                              <td className="px-3 py-2 border-b">{m.dose ?? '—'}</td>
+                              <td className="px-3 py-2 border-b">
+                                {m?.timings ? (
+                                  <span className="space-x-1">
+                                    {m.timings.morning && <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Morning</span>}
+                                    {m.timings.afternoon && <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700">Afternoon</span>}
+                                    {m.timings.night && <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">Night</span>}
+                                  </span>
+                                ) : '—'}
+                              </td>
+                              <td className="px-3 py-2 border-b">{m.days ?? '—'}</td>
+                            </tr>
+                          ))}
+                          {(!p.medicines || p.medicines.length === 0) && (
+                            <tr>
+                              <td className="px-3 py-2 text-gray-500" colSpan={5}>No medicines recorded</td>
+                            </tr>
+                          )}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </td>
+              </tr>
+            </>
           ))}
         </tbody>
       </table>
@@ -241,6 +309,8 @@ export default function PatientHub() {
       </table>
     </div>
   );
+
+  // No inline form needed here per requirement; only show saved prescription details
 
   return (
     <>
@@ -301,13 +371,104 @@ export default function PatientHub() {
               <TabButton k="prescriptions" label={`Prescriptions (${prescriptions.length})`} />
               <TabButton k="visits" label={`Visits (${visits.length})`} />
               <TabButton k="feedback" label={`Feedback (Doctor: ${feedbackFromDoctor.length} • Patient: ${feedbackFromPatient.length})`} />
-              <TabButton k="ratings" label="Ratings" />
+              
             </div>
 
             <div className="p-4 border border-gray-200 rounded-xl bg-white">
               {activeTab === "overview" && (
-                <div className="text-sm text-gray-700">
-                  <p>Quick summary for the patient will appear here.</p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                  <div className="p-4 border border-gray-200 rounded-xl bg-white">
+                    <h4 className="font-semibold mb-2">Patient info</h4>
+                    <p><span className="text-gray-500">Name:</span> {summary?.name || '—'}</p>
+                    <p><span className="text-gray-500">ID:</span> {summary?.id || '—'}</p>
+                    <p><span className="text-gray-500">Gender:</span> {summary?.gender || '—'}</p>
+                    <p><span className="text-gray-500">Age:</span> {summary?.age ?? '—'}</p>
+                    <p><span className="text-gray-500">Last visit:</span> {summary?.lastVisit || '—'}</p>
+                  </div>
+
+                  <div className="p-4 border border-gray-200 rounded-xl bg-white">
+                    <h4 className="font-semibold mb-2">Quick stats</h4>
+                    <div className="grid grid-cols-3 gap-3">
+                      <div className="text-center p-3 rounded-lg bg-gray-50">
+                        <div className="text-lg font-semibold">{visits.length}</div>
+                        <div className="text-gray-500">Visits</div>
+                      </div>
+                      <div className="text-center p-3 rounded-lg bg-gray-50">
+                        <div className="text-lg font-semibold">{reports.length}</div>
+                        <div className="text-gray-500">Reports</div>
+                      </div>
+                      <div className="text-center p-3 rounded-lg bg-gray-50">
+                        <div className="text-lg font-semibold">{prescriptions.length}</div>
+                        <div className="text-gray-500">Prescriptions</div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="p-4 border border-gray-200 rounded-xl bg-white md:col-span-2">
+                    <h4 className="font-semibold mb-2">Latest prescription</h4>
+                    {prescriptions.length ? (
+                      <div>
+                        <p className="mb-2"><span className="text-gray-500">Date:</span> {prescriptions[0].createdAt ? new Date(prescriptions[0].createdAt).toLocaleDateString() : '—'}</p>
+                        <div className="overflow-x-auto border border-gray-200 rounded-md">
+                          <table className="min-w-full text-xs">
+                            <thead className="bg-gray-50">
+                              <tr>
+                                <th className="px-3 py-2 text-left border-b">Name</th>
+                                <th className="px-3 py-2 text-left border-b">Dosage (mg)</th>
+                                <th className="px-3 py-2 text-left border-b">Dose</th>
+                                <th className="px-3 py-2 text-left border-b">Timings</th>
+                                <th className="px-3 py-2 text-left border-b">Days</th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {(prescriptions[0].medicines || []).map((m:any, i:number) => (
+                                <tr key={i} className="odd:bg-white even:bg-gray-50">
+                                  <td className="px-3 py-2 border-b">{m.name || '—'}</td>
+                                  <td className="px-3 py-2 border-b">{m.dosageMg ?? '—'}</td>
+                                  <td className="px-3 py-2 border-b">{m.dose ?? '—'}</td>
+                                  <td className="px-3 py-2 border-b">
+                                    {m?.timings ? (
+                                      <span className="space-x-1">
+                                        {m.timings.morning && <span className="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700">Morning</span>}
+                                        {m.timings.afternoon && <span className="px-2 py-0.5 rounded bg-amber-50 text-amber-700">Afternoon</span>}
+                                        {m.timings.night && <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700">Night</span>}
+                                      </span>
+                                    ) : '—'}
+                                  </td>
+                                  <td className="px-3 py-2 border-b">{m.days ?? '—'}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                        {prescriptions[0].advice && (
+                          <p className="mt-2"><span className="text-gray-500">Advice:</span> {prescriptions[0].advice}</p>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-gray-600">No prescriptions yet.</p>
+                    )}
+                  </div>
+
+                  <div className="p-4 border border-gray-200 rounded-xl bg-white">
+                    <h4 className="font-semibold mb-2">Recent reports</h4>
+                    {reports.length ? (
+                      <ul className="list-disc ml-5 space-y-1">
+                        {reports.slice(0,2).map((r:any)=> (
+                          <li key={r._id}><a className="text-brand-600" href={r.fileUrl} target="_blank" rel="noreferrer">{r.title || 'Report'}</a></li>
+                        ))}
+                      </ul>
+                    ) : <p className="text-gray-600">No reports</p>}
+                  </div>
+
+                  <div className="p-4 border border-gray-200 rounded-xl bg-white">
+                    <h4 className="font-semibold mb-2">Quick actions</h4>
+                    <div className="flex flex-wrap gap-2">
+                      <a className="px-3 py-2 rounded bg-brand-500 text-white" href={`/consultation`}>Start Consultation</a>
+                      <a className="px-3 py-2 rounded bg-gray-100 text-gray-800" href={`/inbox`}>Open Inbox</a>
+                      <a className="px-3 py-2 rounded bg-gray-100 text-gray-800" href={`/appointments`}>Schedule Visit</a>
+                    </div>
+                  </div>
                 </div>
               )}
               {activeTab === "reports" && (
@@ -325,11 +486,7 @@ export default function PatientHub() {
                   <FeedbackTable title="Patient → Doctor" rows={feedbackFromPatient} />
                 </div>
               )}
-              {activeTab === "ratings" && (
-                <div className="text-sm text-gray-700">
-                  <p>Ratings UI will go here.</p>
-                </div>
-              )}
+              
             </div>
           </div>
         )}

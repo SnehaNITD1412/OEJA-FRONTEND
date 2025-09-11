@@ -1,6 +1,7 @@
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import PageMeta from "../components/common/PageMeta";
 import Button from "../components/ui/button/Button";
+import { apiFetch } from "../api";
 
 interface AppointmentRow {
   _id: string;
@@ -23,20 +24,17 @@ export default function Appointments() {
   const [tab, setTab] = useState<TabKey>("requests");
   const [rows, setRows] = useState<AppointmentRow[]>([]);
   const [loading, setLoading] = useState(false);
-  const token = useMemo(() => localStorage.getItem("accessToken"), []);
-  const API_BASE = useMemo(() => import.meta.env.VITE_API_URL || "/api", []);
+  // Authorization handled by apiFetch
 
   const fetchData = async () => {
-    if (!token) return;
     setLoading(true);
     try {
-      let url = `${API_BASE}/appointments`;
+  let url = `/appointments`;
       const todayIso = new Date().toISOString().slice(0, 10);
       if (tab === "requests") url += `?status=pending`;
       else if (tab === "today") url += `?status=approved&from=${todayIso}&to=${todayIso}`;
-      const res = await fetch(url, { headers: { Authorization: `Bearer ${token}` } });
-      const json = await res.json();
-      setRows(json?.data || []);
+  const json = await apiFetch(url);
+  setRows(json?.data || []);
     } catch {
       setRows([]);
     } finally {
@@ -49,11 +47,7 @@ export default function Appointments() {
   const onApprove = async (id: string) => {
     const meetLink = window.prompt("Meet link (optional)", "");
     try {
-      await fetch(`${API_BASE}/schedule/appointments/${id}/approve`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ meetLink }),
-      });
+  await apiFetch(`/schedule/appointments/${id}/approve`, { method: 'PATCH', body: JSON.stringify({ meetLink }) });
       fetchData();
     } catch (e: any) {
       alert(e?.message || "Failed to approve");
@@ -64,11 +58,7 @@ export default function Appointments() {
     const reason = window.prompt("Reject reason", "No availability");
     if (!reason) return;
     try {
-      await fetch(`${API_BASE}/schedule/appointments/${id}/reject`, {
-        method: "PATCH",
-        headers: { Authorization: `Bearer ${token}`, "Content-Type": "application/json" },
-        body: JSON.stringify({ reason }),
-      });
+  await apiFetch(`/schedule/appointments/${id}/reject`, { method: 'PATCH', body: JSON.stringify({ reason }) });
       fetchData();
     } catch (e: any) {
       alert(e?.message || "Failed to reject");

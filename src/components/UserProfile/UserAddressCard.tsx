@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { apiFetch } from "../../api";
 import { useModal } from "../../hooks/useModal";
 import { Modal } from "../ui/modal";
 import Button from "../ui/button/Button";
@@ -48,30 +49,20 @@ export default function UserAddressCard({ data }: { data: UserData }) {
       let success = false;
       let errorMessage = '';
       
-      try {
+        try {
         console.log('Trying new endpoint: /update-practice-locations');
-        const API_BASE = import.meta.env.VITE_API_URL || '/api';
-        const response = await fetch(`${API_BASE}/update-practice-locations`, {
-          method: 'POST',
-          headers: {
-            'Authorization': `Bearer ${token}`,
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            practiceLocations: editingLocations,
-            onlineStartTime: editingOnlineStart,
-            onlineEndTime: editingOnlineEnd
-          })
-        });
+        const result = await apiFetch('/update-practice-locations', { method: 'POST', body: JSON.stringify({
+          practiceLocations: editingLocations,
+          onlineStartTime: editingOnlineStart,
+          onlineEndTime: editingOnlineEnd
+        }) });
 
-        console.log('Response status:', response.status);
-        
-        if (response.ok) {
+        console.log('Response result:', result);
+        if (result?.success) {
           success = true;
           console.log('Successfully updated via new endpoint');
         } else {
-          const errorData = await response.json();
-          errorMessage = errorData.error || `HTTP ${response.status}`;
+          errorMessage = result?.error || 'Unknown error';
           console.log('New endpoint failed:', errorMessage);
         }
       } catch (error) {
@@ -82,40 +73,27 @@ export default function UserAddressCard({ data }: { data: UserData }) {
       if (!success) {
         try {
           console.log('Trying fallback endpoint: /complete-profile');
-          const API_BASE = import.meta.env.VITE_API_URL || '/api';
-          const response = await fetch(`${API_BASE}/complete-profile`, {
-            method: 'POST',
-            headers: {
-              'Authorization': `Bearer ${token}`,
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              // Only send the fields we're updating
-              practiceLocations: editingLocations,
-              onlineStartTime: editingOnlineStart,
-              onlineEndTime: editingOnlineEnd,
-              // Add a flag to indicate this is a partial update
-              isPartialUpdate: true,
-              // Add minimal required fields to satisfy validation
-              fullName: data.fullName || '',
-              gender: data.gender || '',
-              dob: data.dob || '',
-              contactNumber: data.contactNumber || '',
-              medicalRegNumber: data.medicalRegNumber || '',
-              qualification: data.qualification || '',
-              specialization: data.specialization || '',
-              experience: data.experience || ''
-            })
-          });
+          const result = await apiFetch('/complete-profile', { method: 'POST', body: JSON.stringify({
+            practiceLocations: editingLocations,
+            onlineStartTime: editingOnlineStart,
+            onlineEndTime: editingOnlineEnd,
+            isPartialUpdate: true,
+            fullName: data.fullName || '',
+            gender: data.gender || '',
+            dob: data.dob || '',
+            contactNumber: data.contactNumber || '',
+            medicalRegNumber: data.medicalRegNumber || '',
+            qualification: data.qualification || '',
+            specialization: data.specialization || '',
+            experience: data.experience || ''
+          }) });
 
-          console.log('Complete-profile response status:', response.status);
-          
-          if (response.ok) {
+          console.log('Complete-profile result:', result);
+          if (result?.success) {
             success = true;
             console.log('Successfully updated via complete-profile endpoint');
           } else {
-            const errorData = await response.json();
-            errorMessage = errorData.error || `HTTP ${response.status}`;
+            errorMessage = result?.error || 'Unknown error';
             console.log('Complete-profile endpoint failed:', errorMessage);
             throw new Error(errorMessage);
           }

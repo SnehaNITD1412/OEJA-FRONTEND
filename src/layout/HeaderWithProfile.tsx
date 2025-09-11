@@ -1,5 +1,6 @@
 // src/layout/HeaderWithProfile.tsx
 import { useEffect, useState } from "react";
+import { apiFetch, API_BASE } from "../api";
 
 interface DashboardUserData {
   fullName: string;
@@ -16,20 +17,11 @@ const HeaderWithProfile = () => {
   useEffect(() => {
     const fetchData = async () => {
       try {
-        const token = localStorage.getItem("accessToken");
-        if (!token) {
-          setLoading(false);
-          return;
-        }
-        const API_BASE = import.meta.env.VITE_API_URL || "/api";
-        const res = await fetch(`${API_BASE}/dashboard-data`, {
-          headers: { Authorization: `Bearer ${token}` },
-        });
-        if (res.ok) {
-          const json = await res.json();
-          if (json?.success && json?.data) {
-            setUser(json.data);
-          }
+        try {
+          const json = await apiFetch('/dashboard-data');
+          if (json?.success && json?.data) setUser(json.data);
+        } catch (e) {
+          // ignore and show defaults
         }
       } catch (e) {
         console.error("Failed to load dashboard header data", e);
@@ -47,10 +39,8 @@ const HeaderWithProfile = () => {
       }`.trim().replace(/ • $/, "")
     : "";
 
-  const apiRoot = (import.meta.env.VITE_API_URL || "/api").replace("/api", "");
-  const photoSrc = user?.profilePhotoPath
-    ? `${apiRoot}/${user.profilePhotoPath}`
-    : "/images/user/owner.jpg";
+  const apiRoot = (API_BASE || '/api').replace('/api', '');
+  const photoSrc = user?.profilePhotoPath ? `${apiRoot}/${user.profilePhotoPath}` : "/images/user/owner.jpg";
 
   return (
     <div className="min-h-screen font-sans">

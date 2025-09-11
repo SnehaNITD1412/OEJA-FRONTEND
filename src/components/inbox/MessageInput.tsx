@@ -25,7 +25,7 @@ const MessageInput: React.FC<MessageInputProps> = ({ patientId, doctorId, userRo
 
     try {
       setIsSending(true);
-      await apiFetch('/api/chats', {
+  await apiFetch('/chats', {
         method: 'POST',
         body: JSON.stringify({
           patientId,

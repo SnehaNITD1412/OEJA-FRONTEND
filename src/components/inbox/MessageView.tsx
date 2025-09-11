@@ -1,10 +1,15 @@
 // src/components/MessageView.tsx
 import React from 'react';
-import { PatientThread } from '@/Data/dummyData';
+
+type Thread = {
+    patientId: string;
+    patientName: string;
+    messages: Array<{ id: string; text: string; sender: 'Doctor' | 'Patient'; timestamp: string }>;
+};
 
 interface MessageViewProps {
     patientId: string;
-    threads: PatientThread[];
+    threads: Thread[];
 }
 
 const MessageView: React.FC<MessageViewProps> = ({ patientId, threads }) => {

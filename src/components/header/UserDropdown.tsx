@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { apiFetch, API_BASE } from "../../api";
 import { Link, useNavigate } from "react-router-dom";
 // Assuming these are your custom components. Adjust paths if needed.
 import { Dropdown } from "../ui/dropdown/Dropdown"; 
@@ -39,24 +40,14 @@ export default function UserDropdown() {
             }
 
             try {
-                const API_BASE = import.meta.env.VITE_API_URL || '/api';
-                const response = await fetch(`${API_BASE}/dashboard-data`, {
-                    headers: {
-                        'Authorization': `Bearer ${token}`
+                    try {
+                        const json = await apiFetch('/dashboard-data');
+                        if (json?.success) setUserData(json.data);
+                    } catch (err) {
+                        localStorage.removeItem('accessToken');
+                        navigate('/signin');
+                        throw err;
                     }
-                });
-
-                if (!response.ok) {
-                    // If token is invalid or expired, clear it and redirect
-                    localStorage.removeItem('accessToken');
-                    navigate('/signin');
-                    throw new Error('Failed to fetch user data, token might be invalid.');
-                }
-
-                const result = await response.json();
-                if (result.success) {
-                    setUserData(result.data); // Save fetched data to state
-                }
             } catch (error) {
                 console.error("Failed to fetch user data for dropdown:", error);
             } finally {
@@ -92,8 +83,8 @@ export default function UserDropdown() {
                 className="flex items-center text-gray-700 dropdown-toggle dark:text-gray-400"
             >
                 <span className="mr-3 overflow-hidden rounded-full h-11 w-11">
-                    <img 
-                        src={`${(import.meta.env.VITE_API_URL || '/api').replace('/api','')}/${userData.profilePhotoPath}`} 
+                            <img 
+                            src={`${(API_BASE || '/api').replace('/api','')}/${userData.profilePhotoPath}`} 
                         alt="User" 
                         className="object-cover w-full h-full"
                         onError={(e) => { e.currentTarget.src = '/images/user/owner.jpg'; }}
