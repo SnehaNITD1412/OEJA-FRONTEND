@@ -35,7 +35,6 @@ export default function SignInForm() {
                     else navigate('/complete-profile');
                 }
             } catch (error) {
-                console.error('Login failed:', error);
                 const message = error instanceof Error ? error.message : String(error);
                 alert(`Login failed: ${message}`);
             }

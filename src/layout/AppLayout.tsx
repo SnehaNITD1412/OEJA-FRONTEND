@@ -18,7 +18,7 @@ const LayoutContent: React.FC = () => {
           isExpanded || isHovered ? "lg:ml-[290px]" : "lg:ml-[90px]"
         } ${isMobileOpen ? "ml-0" : ""}`}
       >
-        <AppHeader /> {/* Ab ismein 'user' prop nahi bhej rahe */}
+  <AppHeader onToggle={() => {}} /> {/* Ab ismein 'user' prop nahi bhej rahe */}
         <div className="p-4 mx-auto max-w-(--breakpoint-2xl) md:p-6">
           <Outlet /> {/* Ab ismein 'context' nahi bhej rahe */}
         </div>

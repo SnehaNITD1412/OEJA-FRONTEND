@@ -1,4 +1,4 @@
-import React from "react";
+// React import removed (not required with modern JSX transform)
 import PageMeta from "../../components/common/PageMeta";
 import HeaderWithProfile from "../../layout/HeaderWithProfile";
 

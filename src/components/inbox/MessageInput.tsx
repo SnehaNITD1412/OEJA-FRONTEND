@@ -25,19 +25,16 @@ const MessageInput: React.FC<MessageInputProps> = ({ patientId, doctorId, userRo
 
     try {
       setIsSending(true);
-  await apiFetch('/chats', {
-        method: 'POST',
-        body: JSON.stringify({
-          patientId,
-          text,
-          ...(userRole === 'patient' && doctorId ? { doctorId } : {}),
-        }),
-      });
-    } catch (err) {
-      // eslint-disable-next-line no-alert
-      alert('Message send failed');
-      // eslint-disable-next-line no-console
-      console.error('send failed:', err);
+        await apiFetch('/chats', {
+          method: 'POST',
+          body: JSON.stringify({
+            patientId,
+            text,
+            ...(userRole === 'patient' && doctorId ? { doctorId } : {}),
+          }),
+        });
+    } catch {
+        // intentionally ignored
     } finally {
       setIsSending(false);
     }

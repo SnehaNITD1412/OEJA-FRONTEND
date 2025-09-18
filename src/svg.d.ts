@@ -1,5 +1,5 @@
 declare module "*.svg?react" {
-  import React = require("react");
+  import type React from 'react';
   export const ReactComponent: React.FC<React.SVGProps<SVGSVGElement>>;
   const src: string;
   export default src;
@@ -7,6 +7,6 @@ declare module "*.svg?react" {
 
 // Allow importing plain .jsx modules in TS files
 declare module "*.jsx" {
-  const Component: any;
+  const Component: unknown;
   export default Component;
 }

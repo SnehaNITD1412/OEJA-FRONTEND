@@ -20,12 +20,12 @@ const HeaderWithProfile = () => {
         try {
           const json = await apiFetch('/dashboard-data');
           if (json?.success && json?.data) setUser(json.data);
-        } catch (e) {
+        } catch {
           // ignore and show defaults
         }
-      } catch (e) {
-        console.error("Failed to load dashboard header data", e);
-      } finally {
+      } catch {
+          // failed to load header data
+        } finally {
         setLoading(false);
       }
     };

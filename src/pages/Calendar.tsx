@@ -234,7 +234,6 @@
 //     } catch (err) {
 //       console.error("Error fetching appointments:", err);
 //     }
-//   };
 
 //   useEffect(() => {
 //     fetchAppointments();
@@ -306,6 +305,7 @@
 // };
 
 // export default Calendar;
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect, useRef } from "react";
 import FullCalendar from "@fullcalendar/react";
 import dayGridPlugin from "@fullcalendar/daygrid";
@@ -352,7 +352,7 @@ const Calendar: React.FC = () => {
       }));
 
       setEvents(mappedEvents);
-      console.log("Fetched & mapped events:", mappedEvents);
+  // fetched & mapped events
     } catch (err) {
       console.error("Error fetching appointments:", err);
     }

@@ -8,10 +8,7 @@ import {
   ChevronDownIcon,
   GridIcon,
   HorizontaLDots,
-  ListIcon,    PageIcon,
-  PieChartIcon,
   PlugInIcon,
-  TableIcon,
   UserCircleIcon,
 } from "../icons";
 import { useSidebar } from "../context/SidebarContext";
@@ -133,7 +130,7 @@ const AppSidebar: React.FC = () => {
   };
 
   const handleLogoutClick = () => {
-    try { localStorage.removeItem('accessToken'); } catch {}
+    try { localStorage.removeItem('accessToken'); } catch { /* ignore localStorage errors */ }
     navigate('/signin', { replace: true });
   };
 

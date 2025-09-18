@@ -38,40 +38,37 @@ const Input: FC<InputProps> = ({
     inputClasses += ` bg-transparent text-gray-800 border-gray-300 focus:border-brand-300 focus:ring-brand-500/20 dark:border-gray-700 dark:text-white/90  dark:focus:border-brand-800`;
   }
 
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    onChange?.(e);
+  };
+
+  const commonProps: React.InputHTMLAttributes<HTMLInputElement> = {
+    type,
+    id,
+    name,
+    placeholder,
+    onChange: handleChange,
+    min,
+    max,
+    step,
+    disabled,
+    className: inputClasses,
+    accept,
+    multiple,
+    required,
+  };
+
+  if (type !== 'file' && value !== undefined) {
+    commonProps.value = value as unknown as string;
+  }
+
   return (
     <div className="relative">
-      {(() => {
-        const commonProps: React.InputHTMLAttributes<HTMLInputElement> = {
-          type,
-          id,
-          name,
-          placeholder,
-          onChange,
-          min,
-          max,
-          step,
-          disabled,
-          className: inputClasses,
-          accept,
-          multiple,
-          required,
-        };
-
-        if (type !== "file" && value !== undefined) {
-          commonProps.value = value as any;
-        }
-
-        return <input {...commonProps} />;
-      })()}
-
+      <input {...commonProps} />
       {hint && (
         <p
           className={`mt-1.5 text-xs ${
-            error
-              ? "text-error-500"
-              : success
-              ? "text-success-500"
-              : "text-gray-500"
+            error ? 'text-error-500' : success ? 'text-success-500' : 'text-gray-500'
           }`}
         >
           {hint}

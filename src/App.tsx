@@ -1,4 +1,6 @@
 import { Routes, Route, Navigate } from "react-router-dom";
+import React, { Suspense } from 'react';
+import type { ComponentType } from 'react';
 import AppLayout from "./layout/AppLayout";
 import Home from "./pages/Dashboard/Home";
 import Calendar from "./pages/Calendar";
@@ -20,9 +22,11 @@ import ProtectedRoute from "./routes/ProtectedRoute";
 import PatientHub from "./pages/PatientHub";
 import Appointments from "./pages/Appointments";
 import Consultation from "./pages/Consultation";
-// eslint-disable-next-line @typescript-eslint/ban-ts-comment
-// @ts-ignore
-import CompleteProfileForm from "./components/auth/CompleteProfileForm.jsx";
+const CompleteProfileForm = React.lazy(() =>
+  import("./components/auth/CompleteProfileForm.jsx") as Promise<{
+    default: ComponentType<any>;
+  }>
+);
 
 export default function App() {
   return (
@@ -52,7 +56,14 @@ export default function App() {
           <Route path="/consultation" element={<Consultation />} />
         </Route>
         {/* Protected, but outside App layout to show a full-screen onboarding form */}
-        <Route path="/complete-profile" element={<CompleteProfileForm />} />
+        <Route
+          path="/complete-profile"
+          element={
+            <Suspense fallback={null}>
+              <CompleteProfileForm />
+            </Suspense>
+          }
+        />
       </Route>
 
       {/* Default redirect */}

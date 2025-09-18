@@ -1,4 +1,5 @@
 import { useState } from "react";
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import PageMeta from "../components/common/PageMeta";
 import { apiFetch } from "../api";
 import Button from "../components/ui/button/Button";
@@ -39,7 +40,7 @@ export default function Consultation() {
       const json = await apiFetch(`/appointments?id=${appointmentId}`);
       const row = Array.isArray(json?.data) ? json.data.find((x:any)=>x._id===appointmentId) : json?.data;
       setApt(row || null);
-    } catch (e) {
+    } catch {
       setApt(null);
     }
   };
@@ -67,8 +68,9 @@ export default function Consultation() {
       alert('Prescription saved');
       setMedicines([initialMedicine]);
       setAdvice("");
-    } catch (e:any) {
-      alert(e?.message || 'Failed to save prescription');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      alert(message || 'Failed to save prescription');
     }
   };
 
@@ -94,8 +96,9 @@ export default function Consultation() {
   alert('Reports uploaded');
       setReportFiles(null);
       // clear the input element by resetting key via state if needed (not necessary here)
-    } catch (e:any) {
-      alert(e?.message || 'Failed to upload');
+    } catch (err) {
+      const message = err instanceof Error ? err.message : String(err);
+      alert(message || 'Failed to upload');
     } finally {
       setIsUploading(false);
     }

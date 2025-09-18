@@ -41,8 +41,8 @@ export default function UserProfiles() {
       try {
         const result = await apiFetch('/dashboard-data');
         if (result?.success) setUserData(result.data);
-      } catch (error) {
-        console.error('Failed to fetch user data:', error);
+      } catch {
+        // failed to fetch user data
       } finally {
         setLoading(false);
       }

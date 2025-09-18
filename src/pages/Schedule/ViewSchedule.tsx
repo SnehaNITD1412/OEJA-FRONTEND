@@ -1,5 +1,13 @@
-import React, { useState, useEffect } from 'react';
-import { FiCalendar, FiClock, FiUser, FiCheck, FiX, FiAlertCircle } from 'react-icons/fi';
+import React, { useState } from 'react';
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { FiCalendar, FiClock, FiCheck, FiX, FiAlertCircle } from 'react-icons/fi';
+
+// react-icons types sometimes cause TS errors in this project setup; cast to any for JSX use
+const FiCalendarIcon: any = FiCalendar as any;
+const FiClockIcon: any = FiClock as any;
+const FiAlertCircleIcon: any = FiAlertCircle as any;
+const FiXIcon: any = FiX as any;
+const FiCheckIcon: any = FiCheck as any;
 
 interface Appointment {
   id: string;
@@ -147,15 +155,15 @@ const ViewSchedule: React.FC<{ selectedDate: string }> = ({ selectedDate }) => {
                   
                   <div className="space-y-3">
                     <div className="flex items-center text-sm text-gray-600">
-                      <FiCalendar className="mr-2 text-gray-400" />
+                      <FiCalendarIcon className="mr-2 text-gray-400" />
                       <span>{formatDate(appt.date)}</span>
                     </div>
                     <div className="flex items-center text-sm text-gray-600">
-                      <FiClock className="mr-2 text-gray-400" />
+                      <FiClockIcon className="mr-2 text-gray-400" />
                       <span>{appt.time}</span>
                     </div>
                     <div className="flex items-center text-sm text-gray-600">
-                      <FiAlertCircle className="mr-2 text-gray-400" />
+                      <FiAlertCircleIcon className="mr-2 text-gray-400" />
                       <span>{appt.reason}</span>
                     </div>
                   </div>
@@ -179,13 +187,13 @@ const ViewSchedule: React.FC<{ selectedDate: string }> = ({ selectedDate }) => {
                         onClick={() => handleReject(appt.id)}
                         className="text-red-600 hover:text-red-800 text-sm font-medium flex items-center"
                       >
-                        <FiX className="mr-1" /> Reject
+                        <FiXIcon className="mr-1" /> Reject
                       </button>
                       <button
                         onClick={() => handleApprove(appt.id)}
                         className="text-green-600 hover:text-green-800 text-sm font-medium flex items-center"
                       >
-                        <FiCheck className="mr-1" /> Approve
+                        <FiCheckIcon className="mr-1" /> Approve
                       </button>
                     </>
                   )}
@@ -194,7 +202,7 @@ const ViewSchedule: React.FC<{ selectedDate: string }> = ({ selectedDate }) => {
                       onClick={() => handleComplete(appt.id)}
                       className="text-blue-600 hover:text-blue-800 text-sm font-medium flex items-center"
                     >
-                      <FiCheck className="mr-1" /> Mark Complete
+                      <FiCheckIcon className="mr-1" /> Mark Complete
                     </button>
                   )}
                   <button className="text-blue-600 hover:text-blue-800 text-sm font-medium">

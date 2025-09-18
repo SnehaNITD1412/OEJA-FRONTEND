@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useEffect, useMemo, useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import PageMeta from "../components/common/PageMeta";
@@ -31,8 +32,6 @@ export default function PatientHub() {
   const [visits, setVisits] = useState<any[]>([]);
   const [feedbackFromDoctor, setFeedbackFromDoctor] = useState<any[]>([]);
   const [feedbackFromPatient, setFeedbackFromPatient] = useState<any[]>([]);
-  const [newFeedback, setNewFeedback] = useState({ rating: 5, comment: "" });
-  const [isSubmittingFeedback, setIsSubmittingFeedback] = useState(false);
 
   const token = useMemo(() => localStorage.getItem("accessToken"), []);
   const API_BASE = useMemo(() => import.meta.env.VITE_API_URL || "/api", []);

@@ -42,37 +42,35 @@ export default function UserAddressCard({ data }: { data: UserData }) {
         return;
       }
 
-      console.log('Attempting to save practice locations...');
-      console.log('Data to save:', { editingLocations, editingOnlineStart, editingOnlineEnd });
+        // saving practice locations
+        // Data to save: { editingLocations, editingOnlineStart, editingOnlineEnd }
 
       // Try the new update endpoint first
       let success = false;
       let errorMessage = '';
       
-        try {
-        console.log('Trying new endpoint: /update-practice-locations');
-        const result = await apiFetch('/update-practice-locations', { method: 'POST', body: JSON.stringify({
+  try {
+  // Try new endpoint first
+  const result = await apiFetch('/update-practice-locations', { method: 'POST', body: JSON.stringify({
           practiceLocations: editingLocations,
           onlineStartTime: editingOnlineStart,
           onlineEndTime: editingOnlineEnd
         }) });
 
-        console.log('Response result:', result);
+            // Response result: {result}
         if (result?.success) {
           success = true;
-          console.log('Successfully updated via new endpoint');
         } else {
           errorMessage = result?.error || 'Unknown error';
-          console.log('New endpoint failed:', errorMessage);
         }
-      } catch (error) {
-        console.log('New endpoint not available or network error:', error);
-      }
+    } catch {
+    // New endpoint not available or network error
+  }
 
       // If new endpoint failed, try the complete-profile endpoint with minimal data
       if (!success) {
         try {
-          console.log('Trying fallback endpoint: /complete-profile');
+          // Fallback to complete-profile when partial endpoint is unavailable
           const result = await apiFetch('/complete-profile', { method: 'POST', body: JSON.stringify({
             practiceLocations: editingLocations,
             onlineStartTime: editingOnlineStart,
@@ -88,18 +86,16 @@ export default function UserAddressCard({ data }: { data: UserData }) {
             experience: data.experience || ''
           }) });
 
-          console.log('Complete-profile result:', result);
+              // Complete-profile result: {result}
           if (result?.success) {
             success = true;
-            console.log('Successfully updated via complete-profile endpoint');
           } else {
             errorMessage = result?.error || 'Unknown error';
-            console.log('Complete-profile endpoint failed:', errorMessage);
             throw new Error(errorMessage);
           }
-        } catch (error) {
-          console.error('Complete-profile update failed:', error);
-          throw error;
+        } catch {
+          // complete-profile failed
+          throw new Error('Complete profile update failed');
         }
       }
 
@@ -117,7 +113,6 @@ export default function UserAddressCard({ data }: { data: UserData }) {
         window.dispatchEvent(new CustomEvent('profileDataUpdated'));
       }
     } catch (error) {
-      console.error('Failed to update practice locations:', error);
       const errorMessage = error instanceof Error ? error.message : 'Failed to update practice locations';
       
       // Show more helpful error message

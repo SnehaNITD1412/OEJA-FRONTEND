@@ -6,7 +6,7 @@ import Input from "../form/input/InputField";
 import Checkbox from "../form/input/Checkbox";
 
 export default function SignUpForm() {
-    // 1. Har input ke liye state banayein
+    // Form state
     const [firstName, setFirstName] = useState("");
     const [lastName, setLastName] = useState("");
     const [email, setEmail] = useState("");
@@ -18,8 +18,8 @@ export default function SignUpForm() {
     const [isChecked, setIsChecked] = useState(false);
     const navigate = useNavigate();
 
-    // 2. Form submit hone par yeh function chalega
-    const handleSubmit = async (event) => {
+    // Form submit handler
+    const handleSubmit = async (event: React.FormEvent<HTMLFormElement>) => {
         event.preventDefault(); // Page reload hone se rokein
 
         if (!isChecked) {
@@ -58,7 +58,6 @@ export default function SignUpForm() {
             navigate('/signin');
 
         } catch (err) {
-            console.error('Registration failed:', err);
             const message = err instanceof Error ? err.message : String(err);
             alert(`Registration failed: ${message}`);
         }

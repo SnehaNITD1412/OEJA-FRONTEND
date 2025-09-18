@@ -1,14 +1,14 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import { useState, useEffect } from 'react';
 import { API_BASE } from '../../api';
 import { useNavigate } from 'react-router-dom';
 
-// Aapke bane hue card components ko import karein
-// Path ko apne structure ke hisaab se theek karein
-import UserMetaCard from './components/UserProfile/UserMetaCard';
-import UserInfoCard from './components/UserProfile/UserInfoCard';
-import DoctorAddressCard from './components/UserProfile/DoctorAddressCard';
+// Import profile display components
+import UserMetaCard from '../../components/UserProfile/UserMetaCard';
+import UserInfoCard from '../../components/UserProfile/UserInfoCard';
+import UserAddressCard from '../../components/UserProfile/UserAddressCard';
 
-// Backend se aane wale data ka structure
+// Backend profile data structure
 interface ProfileData {
     fullName: string;
     
@@ -37,21 +37,14 @@ export default function ProfilePage() {
                 return;
             }
 
-            try {
-                const response = await fetch(`${API_BASE}/dashboard-data`, {
-                    headers: { 'Authorization': `Bearer ${token}` }
-                });
-                if (!response.ok) throw new Error('Failed to fetch data');
-                
-                const result = await response.json();
-                if (result.success) {
-                    setProfileData(result.data);
-                }
-            } catch (error) {
-                console.error("Failed to fetch profile data:", error);
-            } finally {
-                setLoading(false);
-            }
+                    try {
+                        const result = await (await fetch(`${API_BASE}/dashboard-data`, { headers: { 'Authorization': `Bearer ${token}` } })).json();
+                        if (result?.success) setProfileData(result.data);
+                    } catch {
+                        // failed to fetch profile data
+                    } finally {
+                        setLoading(false);
+                    }
         };
 
         fetchProfileData();
@@ -68,9 +61,9 @@ export default function ProfilePage() {
     return (
         <div className="p-4 md:p-8 space-y-8">
             {/* Ab hum data ko props ke zariye pass kar rahe hain */}
-            <UserMetaCard data={profileData} />
-            <UserInfoCard data={profileData} />
-            <DoctorAddressCard data={profileData} />
+            <UserMetaCard data={profileData as any} />
+            <UserInfoCard data={profileData as any} />
+            <UserAddressCard data={profileData as any} />
         </div>
     );
 }

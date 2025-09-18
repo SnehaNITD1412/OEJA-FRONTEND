@@ -1,5 +1,5 @@
 // src/components/layout/DoctorHeader.tsx
-import React, { useState } from "react";
+import { useState } from "react";
 import doctorImg from "../../assets/doctor.jpg"; // make sure path is correct
 import "./DoctorHeader.css"; // Create this file if needed
 

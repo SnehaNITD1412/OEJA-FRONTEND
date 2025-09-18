@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { apiFetch } from "../../api";
 
 const AddSchedule: React.FC = () => {
   const [day, setDay] = useState("");
@@ -8,9 +9,11 @@ const AddSchedule: React.FC = () => {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const schedule = { day, startTime, endTime, location };
-    console.log("Schedule Submitted:", schedule);
-    // Add your API call or logic here
+    // Build payload and send to API
+    const payload = { day, startTime, endTime, location };
+    apiFetch('/schedule', { method: 'POST', body: JSON.stringify(payload) }).catch(() => {
+      // ignore errors for now; replace with proper UI notifications
+    });
   };
 
   return (

@@ -43,13 +43,12 @@ export default function UserDropdown() {
                     try {
                         const json = await apiFetch('/dashboard-data');
                         if (json?.success) setUserData(json.data);
-                    } catch (err) {
+                    } catch {
                         localStorage.removeItem('accessToken');
                         navigate('/signin');
-                        throw err;
                     }
-            } catch (error) {
-                console.error("Failed to fetch user data for dropdown:", error);
+            } catch {
+                // failed to fetch user dropdown data
             } finally {
                 setLoading(false); // Stop loading, whether success or fail
             }

@@ -89,8 +89,8 @@ export default function CompleteProfileForm() {
             navigate('/dashboard');
 
         } catch (error) {
-            console.error('Profile submission error:', error);
-            alert(`Error: ${error.message}`);
+            const msg = error instanceof Error ? error.message : String(error);
+            alert(`Error: ${msg}`);
         }
     };
 

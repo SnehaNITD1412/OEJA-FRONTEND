@@ -1,3 +1,4 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 import React, { useState } from "react";
 
 const ReportSection = () => {
@@ -52,6 +53,7 @@ const ReportSection = () => {
     ],
   };
 
+    /* eslint-disable @typescript-eslint/no-explicit-any */
   const [patientId, setPatientId] = useState("");
   const [reports, setReports] = useState<any[]>([]);
   const [error, setError] = useState<string | null>(null);

@@ -7,7 +7,9 @@ export default function Logout() {
   useEffect(() => {
     try {
       localStorage.removeItem('accessToken');
-    } catch {}
+    } catch {
+      /* ignore localStorage errors */
+    }
     navigate('/signin', { replace: true });
   }, [navigate]);
 

@@ -1,9 +1,10 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 // Support both VITE_API_BASE and VITE_API_URL for backwards compatibility.
 export const API_BASE: string = (
   (import.meta.env.VITE_API_BASE as string) || (import.meta.env.VITE_API_URL as string) || '/api'
 ) as string;
 
-// Yeh aapka generic fetch function hai, yeh bilkul sahi hai
+// Generic fetch helper
 export async function apiFetch(path: string, options: RequestInit = {}) {
   const token = typeof window !== 'undefined' ? localStorage.getItem('accessToken') : null;
   const headers = new Headers(options.headers);

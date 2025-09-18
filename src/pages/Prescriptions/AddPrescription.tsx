@@ -1,4 +1,5 @@
 import React from 'react';
+import { apiFetch } from '../../api';
 import PrescriptionForm from './PrescriptionForm';
 
 const AddPrescription: React.FC = () => {
@@ -8,10 +9,9 @@ const AddPrescription: React.FC = () => {
     notes?: string;
     feedback?: string;
   }) => {
-    console.log("Prescription Saved:", data);
-
-    // 🔸 Optional: You can show a toast / alert here
-    // toast.success("Prescription saved successfully!");
+    // Send prescription to API (placeholder)
+    apiFetch('/prescriptions', { method: 'POST', body: JSON.stringify(data) }).catch(() => {});
+    // Optional: show a UI toast here
   };
 
   return (
